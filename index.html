@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzería Goat MKT | Pedido Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .pizza-checkbox:checked + label {
+            background-color: #ea580c;
+            color: white;
+            border-color: #ea580c;
+        }
+        /* Animación para el carrito */
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-cart { animation: bounce-short 0.3s ease-in-out; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans pb-20">
+
+    <!-- HEADER -->
+    <header class="hero-bg h-[60vh] flex flex-col justify-center items-center text-center text-white px-4 relative">
+        <h1 class="text-5xl md:text-7xl font-bold mb-4 drop-shadow-lg">Pizzería La Mía</h1>
+        <p class="text-xl md:text-2xl mb-8 drop-shadow-md">Arma tu pedido y recíbelo en casa</p>
+        
+        <div class="flex flex-col md:flex-row gap-4">
+            <button onclick="document.getElementById('categorias-nav').scrollIntoView()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-8 rounded-full transition transform hover:scale-105 shadow-lg">
+                <i class="fas fa-utensils mr-2"></i> Ver Menú Completo
+            </button>
+        </div>
+    </header>
+
+    <!-- DESTACADO: ARMA TU PIZZA -->
+    <section id="arma-tu-pizza" class="py-12 px-4 max-w-6xl mx-auto">
+        <div class="text-center mb-8">
+            <span class="bg-orange-100 text-orange-600 py-1 px-3 rounded-full text-sm font-bold uppercase tracking-wide">Producto destacado</span>
+            <h2 class="text-3xl md:text-4xl font-bold mt-2">Arma tu Pizza a Medida</h2>
+            <p class="text-gray-600">Elige hasta 3 ingredientes. Precio = suma de mitades.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-gray-100">
+            <!-- Panel Izquierdo -->
+            <div class="md:w-1/3 bg-gray-50 p-6 flex flex-col justify-center items-center text-center border-r border-gray-100">
+                <img src="https://cdn-icons-png.flaticon.com/512/3132/3132693.png" alt="Pizza Custom" class="w-32 h-32 mb-4 object-contain">
+                <h3 class="text-xl font-bold text-gray-800">Tu Creación</h3>
+                <div class="text-4xl font-extrabold text-orange-600 my-2" id="custom-price">$0</div>
+                <button onclick="addCustomPizzaToCart()" id="btn-add-custom" class="w-full bg-gray-800 text-white py-3 rounded-lg font-bold hover:bg-gray-900 transition disabled:opacity-50 disabled:cursor-not-allowed mt-4" disabled>
+                    <i class="fas fa-plus mr-2"></i> Agregar al Carrito
+                </button>
+            </div>
+
+            <!-- Panel Derecho: Ingredientes -->
+            <div class="md:w-2/3 p-6">
+                <h4 class="font-bold text-gray-700 mb-4">Selecciona ingredientes (Máx 3):</h4>
+                <div id="ingredients-list" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <!-- JS rellena esto -->
+                </div>
+                <p id="limit-msg" class="text-red-500 text-sm mt-4 hidden"><i class="fas fa-exclamation-circle"></i> Máximo 3 ingredientes alcanzado.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVEGACIÓN DE CATEGORÍAS -->
+    <div id="categorias-nav" class="sticky top-0 z-30 bg-white shadow-md py-4 px-4 overflow-x-auto whitespace-nowrap">
+        <div class="max-w-6xl mx-auto flex justify-center space-x-4">
+            <button onclick="filterCategory('pizzas')" class="cat-btn bg-orange-600 text-white px-6 py-2 rounded-full font-bold shadow-sm transition">Pizzas</button>
+            <button onclick="filterCategory('empanadas')" class="cat-btn bg-white text-gray-600 hover:bg-gray-100 px-6 py-2 rounded-full font-bold border border-gray-200 transition">Empanadas</button>
+            <button onclick="filterCategory('bebidas')" class="cat-btn bg-white text-gray-600 hover:bg-gray-100 px-6 py-2 rounded-full font-bold border border-gray-200 transition">Bebidas / Otros</button>
+        </div>
+    </div>
+
+    <!-- LISTA DE PRODUCTOS -->
+    <section id="menu-container" class="py-12 px-4 bg-gray-100 min-h-[500px]">
+        <div class="max-w-6xl mx-auto">
+            <h2 id="section-title" class="text-3xl font-bold text-gray-800 mb-8 ml-2">Pizzas Clásicas</h2>
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JS rellena esto -->
+            </div>
+        </div>
+    </section>
+
+    <!-- BOTÓN FLOTANTE CARRITO -->
+    <button onclick="toggleCart()" class="fixed bottom-6 right-6 z-40 bg-orange-600 text-white p-4 rounded-full shadow-2xl hover:bg-orange-700 transition transform hover:scale-110 flex items-center gap-2">
+        <div class="relative">
+            <i class="fas fa-shopping-cart text-2xl"></i>
+            <span id="cart-count" class="absolute -top-3 -right-3 bg-red-600 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center border-2 border-orange-600">0</span>
+        </div>
+        <span class="font-bold hidden md:inline">Ver Pedido</span>
+    </button>
+
+    <!-- MODAL CARRITO (SIDEBAR) -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <!-- Overlay oscuro -->
+        <div class="absolute inset-0 bg-black bg-opacity-50 transition-opacity" onclick="toggleCart()"></div>
+        
+        <!-- Sidebar -->
+        <div class="absolute right-0 top-0 h-full w-full md:w-[450px] bg-white shadow-2xl flex flex-col transform transition-transform duration-300 translate-x-full" id="cart-sidebar">
+            
+            <!-- Header Carrito -->
+            <div class="bg-gray-900 text-white p-4 flex justify-between items-center">
+                <h2 class="text-xl font-bold"><i class="fas fa-receipt mr-2"></i> Tu Pedido</h2>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+
+            <!-- Lista de Items -->
+            <div class="flex-grow overflow-y-auto p-4" id="cart-items-container">
+                <div class="text-center text-gray-500 mt-10">
+                    <i class="fas fa-shopping-basket text-4xl mb-2 opacity-30"></i>
+                    <p>Tu carrito está vacío</p>
+                </div>
+            </div>
+
+            <!-- Footer Carrito (Total y Checkout) -->
+            <div class="border-t border-gray-200 p-6 bg-gray-50">
+                <div class="flex justify-between items-end mb-4">
+                    <span class="text-gray-600 font-bold">Total:</span>
+                    <span class="text-3xl font-extrabold text-orange-600" id="cart-total">$0</span>
+                </div>
+
+                <!-- Formulario Checkout -->
+                <div class="space-y-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Dirección de Entrega</label>
+                        <input type="text" id="address" placeholder="Calle, Número, Depto..." class="w-full p-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-orange-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Forma de Pago</label>
+                        <select id="payment" class="w-full p-2 border border-gray-300 rounded text-sm bg-white">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia / MercadoPago</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="checkout()" id="btn-checkout" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    Enviar Pedido por WhatsApp <i class="fab fa-whatsapp ml-2"></i>
+                </button>
+                <p id="checkout-error" class="text-red-500 text-xs text-center mt-2 hidden">Ingresa tu dirección y agrega productos.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- 1. DATOS DEL MENÚ ---
+        const WHATSAPP_NUMBER = "5491149703969"; 
+
+        const menuData = {
+            pizzas: [
+                { id: 1, name: "Muzzarella", price: 1000, desc: "Salsa, muzzarella, orégano" },
+                { id: 2, name: "Napolitana", price: 1200, desc: "Muzzarella, tomate, ajo" },
+                { id: 3, name: "Calabresa", price: 1300, desc: "Muzzarella, longaniza" },
+                { id: 4, name: "Fugazzeta", price: 1250, desc: "Muzzarella, cebolla" },
+                { id: 5, name: "Especial", price: 1500, desc: "Jamón, morrones" },
+                { id: 6, name: "Rúcula", price: 1400, desc: "Rúcula, parmesano" },
+                { id: 7, name: "Provolone", price: 70000, desc: "Muzzarella, provolone" },
+            ],
+            empanadas: [
+                { id: 101, name: "Carne Suave", price: 150, desc: "Al horno, jugosa" },
+                { id: 102, name: "Carne Picante", price: 150, desc: "Con un toque de ají" },
+                { id: 103, name: "Jamón y Queso", price: 150, desc: "Clásica" },
+                { id: 104, name: "Pollo", price: 150, desc: "Pollo desmenuzado y salsa" },
+                { id: 105, name: "Docena Surtida", price: 1600, desc: "Elige gustos en el chat" },
+            ],
+            bebidas: [
+                { id: 201, name: "Coca Cola 1.5L", price: 800, desc: "Botella descartable" },
+                { id: 202, name: "Cerveza Lata", price: 600, desc: "473ml Rubia" },
+                { id: 203, name: "Agua Saborizada", price: 500, desc: "Naranja o Pomelo" },
+            ]
+        };
+
+        // Estado del Carrito
+        let cart = []; 
+        let currentCategory = 'pizzas';
+
+        // --- 2. INICIALIZACIÓN ---
+        window.onload = () => {
+            renderIngredients();
+            renderMenu('pizzas');
+            updateCartUI();
+        };
+
+        // --- 3. LÓGICA DE CATEGORÍAS ---
+        function filterCategory(category) {
+            currentCategory = category;
+            
+            // Actualizar botones visualmente
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-600', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-600');
+            });
+            // El botón clickeado (truco simple basado en el texto del botón o orden, aqui uso event target simplificado)
+            // Para simplificar, repintamos según categoría:
+            const buttons = document.querySelectorAll('.cat-btn');
+            if(category === 'pizzas') { buttons[0].classList.add('bg-orange-600', 'text-white'); buttons[0].classList.remove('bg-white', 'text-gray-600'); }
+            if(category === 'empanadas') { buttons[1].classList.add('bg-orange-600', 'text-white'); buttons[1].classList.remove('bg-white', 'text-gray-600'); }
+            if(category === 'bebidas') { buttons[2].classList.add('bg-orange-600', 'text-white'); buttons[2].classList.remove('bg-white', 'text-gray-600'); }
+
+            // Título
+            const titles = { 'pizzas': 'Pizzas Clásicas', 'empanadas': 'Empanadas Caseras', 'bebidas': 'Bebidas y Otros' };
+            document.getElementById('section-title').innerText = titles[category];
+
+            renderMenu(category);
+        }
+
+        function renderMenu(category) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            
+            menuData[category].forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition p-4 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-lg">${item.name}</h3>
+                            <span class="text-orange-600 font-bold">$${item.price}</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mt-1 mb-4">${item.desc}</p>
+                    </div>
+                    <button onclick="addToCart('${item.name}', ${item.price})" class="w-full bg-orange-100 text-orange-700 hover:bg-orange-600 hover:text-white py-2 rounded font-bold transition text-sm">
+                        Agregar al Pedido
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- 4. LÓGICA ARMA TU PIZZA ---
+        let selectedIngredients = [];
+        
+        function renderIngredients() {
+            const container = document.getElementById('ingredients-list');
+            menuData.pizzas.forEach(pizza => {
+                const halfPrice = pizza.price / 2;
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <input type="checkbox" id="ing-${pizza.id}" value="${pizza.id}" class="pizza-checkbox hidden" onchange="calcCustomPizza()">
+                    <label for="ing-${pizza.id}" class="block w-full p-2 border border-gray-200 rounded text-center cursor-pointer hover:bg-gray-50 text-sm select-none">
+                        <div class="font-bold">${pizza.name}</div>
+                        <div class="text-xs text-gray-500">+$${halfPrice}</div>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function calcCustomPizza() {
+            const checkboxes = document.querySelectorAll('.pizza-checkbox');
+            const checked = document.querySelectorAll('.pizza-checkbox:checked');
+            const limitMsg = document.getElementById('limit-msg');
+            const btn = document.getElementById('btn-add-custom');
+            const priceDisplay = document.getElementById('custom-price');
+
+            // Limite de 3
+            if (checked.length >= 3) {
+                limitMsg.classList.remove('hidden');
+                checkboxes.forEach(cb => { if(!cb.checked) cb.disabled = true; });
+            } else {
+                limitMsg.classList.add('hidden');
+                checkboxes.forEach(cb => { cb.disabled = false; });
+            }
+
+            // Calcular
+            let total = 0;
+            selectedIngredients = [];
+            checked.forEach(cb => {
+                const p = menuData.pizzas.find(pizza => pizza.id == cb.value);
+                if(p) {
+                    total += (p.price / 2);
+                    selectedIngredients.push(p.name);
+                }
+            });
+
+            priceDisplay.innerText = `$${total}`;
+            
+            if(total > 0) {
+                btn.disabled = false;
+            } else {
+                btn.disabled = true;
+            }
+        }
+
+        function addCustomPizzaToCart() {
+            const price = parseInt(document.getElementById('custom-price').innerText.replace('$',''));
+            const name = `Pizza Armada (${selectedIngredients.join(', ')})`;
+            
+            addToCart(name, price);
+            
+            // Resetear formulario
+            document.querySelectorAll('.pizza-checkbox').forEach(cb => {
+                cb.checked = false;
+                cb.disabled = false;
+            });
+            calcCustomPizza(); // resetear UI
+            
+            // Feedback visual simple
+            alert("¡Pizza armada agregada al carrito!");
+        }
+
+        // --- 5. LÓGICA CARRITO ---
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            
+            // Animación botón carrito
+            const cartBtn = document.querySelector('.fa-shopping-cart').parentElement;
+            cartBtn.classList.add('animate-cart');
+            setTimeout(() => cartBtn.classList.remove('animate-cart'), 300);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            // Actualizar contador
+            document.getElementById('cart-count').innerText = cart.length;
+
+            // Actualizar lista visual
+            const container = document.getElementById('cart-items-container');
+            const totalDisplay = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-gray-400 mt-10">
+                        <i class="fas fa-pizza-slice text-4xl mb-2 opacity-30"></i>
+                        <p>Tu carrito está vacío</p>
+                    </div>`;
+                totalDisplay.innerText = "$0";
+                return;
+            }
+
+            container.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center mb-3 border-b border-gray-100 pb-2";
+                div.innerHTML = `
+                    <div class="text-sm">
+                        <div class="font-bold text-gray-800">${item.name}</div>
+                        <div class="text-gray-500">$${item.price}</div>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-600 px-2">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+
+            totalDisplay.innerText = `$${total}`;
+        }
+
+        // --- 6. UI INTERACTION ---
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            const sidebar = document.getElementById('cart-sidebar');
+            
+            if (modal.classList.contains('hidden')) {
+                // Abrir
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    sidebar.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                // Cerrar
+                sidebar.classList.add('translate-x-full');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        function checkout() {
+            const address = document.getElementById('address').value.trim();
+            const payment = document.getElementById('payment').value;
+            const errorMsg = document.getElementById('checkout-error');
+            
+            if (cart.length === 0) {
+                errorMsg.innerText = "Agrega productos antes de pedir.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            if (address === "") {
+                errorMsg.innerText = "Por favor ingresa tu dirección.";
+                errorMsg.classList.remove('hidden');
+                document.getElementById('address').focus();
+                return;
+            }
+
+            // Construir Mensaje
+            let itemsList = "";
+            let total = 0;
+            cart.forEach(item => {
+                itemsList += `- ${item.name} ($${item.price})\n`;
+                total += item.price;
+            });
+
+            const message = `*¡HOLA! QUIERO REALIZAR UN PEDIDO* 🍕
+--------------------------------
+${itemsList}
+*TOTAL: $${total}*
+--------------------------------
+📍 *Dirección:* ${address}
+💵 *Pago:* ${payment}
+`;
+            
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
